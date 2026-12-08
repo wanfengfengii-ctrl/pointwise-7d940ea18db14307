@@ -1,0 +1,13 @@
+{
+  "round_id": "Q17",
+  "seats": {
+    "A": [
+      {"segment_id": "opening", "seconds": 7},
+      {"segment_id": "rebuttal", "seconds": 4}
+    ],
+    "B": [
+      {"segment_id": "opening", "seconds": 5},
+      {"segment_id": "rebuttal", "seconds": 6}
+    ]
+  }
+}

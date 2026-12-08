@@ -1,0 +1,28 @@
+{
+  "draft": {
+    "round_id": "R-CLOCK-10",
+    "recovery_clock_id": "original",
+    "seats": {
+      "A": [{"segment_id": "opening", "seconds": 10}],
+      "B": [{"segment_id": "opening", "seconds": 5}]
+    }
+  },
+  "old_start_tick": 10,
+  "checkpoint_tick": 13,
+  "switch_tick": 2,
+  "switch_args": {"new_clock_id": "spare", "gap_min": 1, "gap_max": 4},
+  "gap_seconds": 1,
+  "pending_cutoff_tick": 5,
+  "landing_cases": [
+    {"apply_tick": 3, "fixed_stop": 5, "extend_stop": 8},
+    {"apply_tick": 5, "fixed_stop": 5, "extend_stop": 5},
+    {"apply_tick": 6, "fixed_stop": 5, "extend_stop": 5}
+  ],
+  "late_report": {
+    "clock_runs": [
+      {"clock_id": "original", "interval": [10, 13]},
+      {"clock_id": "spare", "interval": [2, 5]}
+    ],
+    "elapsed": 7
+  }
+}
