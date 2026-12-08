@@ -12,6 +12,14 @@ class ApiError(Exception):
         self.status = status
 
 
+class AcceptedWithBody(Exception):
+    """Raised when a request is accepted but cannot complete yet (HTTP 202)."""
+
+    def __init__(self, body):
+        super().__init__('accepted but pending')
+        self.body = body
+
+
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
 
@@ -114,6 +122,8 @@ def build_json_handler(path, post, get=None):
                 data = self.read_payload()
                 with closing(connect(path)) as db, transaction(db):
                     result = post(db, route, data)
+            except AcceptedWithBody as accepted:
+                self.send_result(202, accepted.body)
             except ApiError as error:
                 self.send_result(error.status, {'error': str(error)})
             else:

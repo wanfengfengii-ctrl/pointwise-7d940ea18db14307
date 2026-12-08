@@ -11,6 +11,7 @@ class FrozenEdition:
     round_id: str
     edition_id: str
     packs: tuple[SeatPack, ...]
+    recovery_clock_id: str | None = None
 
     @property
     def seat_order(self):
@@ -20,27 +21,35 @@ class FrozenEdition:
         return next((pack for pack in self.packs if pack.seat == seat), None)
 
     def to_json(self):
-        return {
+        result = {
             'round_id': self.round_id,
             'edition_id': self.edition_id,
             'seat_order': list(self.seat_order),
             'packs': {pack.seat: encode_seat_pack(pack) for pack in self.packs},
         }
+        if self.recovery_clock_id is not None:
+            result['recovery_clock_id'] = self.recovery_clock_id
+        return result
 
 
 def _decode_edition(snapshot):
     return FrozenEdition(snapshot['round_id'], snapshot['edition_id'],
                          tuple(decode_seat_pack(snapshot['packs'][seat])
-                               for seat in snapshot['seat_order']))
+                               for seat in snapshot['seat_order']),
+                         snapshot.get('recovery_clock_id'))
 
 
 def publish_round(db, payload):
     draft = prepare_draft(payload)
     rules = [(seat, [rule.to_json() for rule in segments]) for seat, segments in draft.seats]
-    edition_id = identifier('edition', draft.round_id, rules)
-    edition = FrozenEdition(draft.round_id, edition_id,
-                           tuple(make_seat_pack(draft.round_id, edition_id, seat, segments)
-                                 for seat, segments in draft.seats))
+    edition_id = identifier('edition', draft.round_id, rules, draft.recovery_clock_id)
+    edition = FrozenEdition(
+        draft.round_id, edition_id,
+        tuple(make_seat_pack(draft.round_id, edition_id, seat, segments,
+                             draft.recovery_clock_id if seat == 'A' else None)
+              for seat, segments in draft.seats),
+        draft.recovery_clock_id,
+    )
     stored = PublicationStore(db).save_once(draft.round_id, edition.to_json())
     return _decode_edition(stored)
 

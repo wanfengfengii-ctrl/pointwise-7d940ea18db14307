@@ -25,7 +25,7 @@ def index_receipt_sources(edition, reports):
         seat_sources = {}
         for segment in verified:
             segment_id = segment['segment_id']
-            seat_sources[segment_id] = {
+            source = {
                 'round_id': edition.round_id,
                 'edition_id': edition.edition_id,
                 'seat': pack.seat,
@@ -34,5 +34,8 @@ def index_receipt_sources(edition, reports):
                 'completion': segment['completion'],
                 'receipts': segment['receipts'],
             }
+            if 'recovery' in segment['completion']:
+                source['recovery'] = segment['completion']['recovery']
+            seat_sources[segment_id] = source
         sources[pack.seat] = seat_sources
     return sources
